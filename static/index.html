@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Generator</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>QR Code Generator</h1>
+          <p class="subtitle">Generate customizable QR codes and export crisp PNG or vector SVG files.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-grid">
+      <section class="panel controls-panel" aria-label="QR code settings">
+        <form id="qr-form" novalidate>
+          <div class="field-group">
+            <div class="field-header">
+              <label for="qr-text">URL or Text</label>
+              <div class="field-actions">
+                <button type="button" class="link-btn" id="sample-btn">Use sample URL</button>
+                <button type="button" class="link-btn" id="clear-btn">Clear</button>
+              </div>
+            </div>
+            <textarea
+              id="qr-text"
+              name="text"
+              rows="3"
+              placeholder="https://example.com"
+              maxlength="2953"
+              required
+            >https://example.com</textarea>
+            <div class="field-meta">
+              <span id="input-error" class="error-text" role="alert" aria-live="polite"></span>
+              <span id="char-count" class="muted-mono">19 / 2953</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <span class="section-label">Colors</span>
+              <button type="button" class="link-btn" id="swap-colors-btn">Swap colors</button>
+            </div>
+
+            <div class="color-grid">
+              <div class="color-card">
+                <label for="fill-color-hex">Foreground</label>
+                <div class="color-input-row">
+                  <input type="color" id="fill-color-picker" value="#111827" aria-label="Foreground color picker" />
+                  <input type="text" id="fill-color-hex" name="fill_color" value="#111827" maxlength="7" spellcheck="false" />
+                </div>
+              </div>
+
+              <div class="color-card">
+                <label for="back-color-hex">Background</label>
+                <div class="color-input-row">
+                  <input type="color" id="back-color-picker" value="#ffffff" aria-label="Background color picker" />
+                  <input type="text" id="back-color-hex" name="back_color" value="#ffffff" maxlength="7" spellcheck="false" />
+                </div>
+              </div>
+            </div>
+
+            <div class="swatch-row" role="group" aria-label="Foreground color presets">
+              <span class="swatch-label">Presets:</span>
+              <button type="button" class="swatch" data-fill="#111827" data-back="#ffffff" style="background:#111827" title="Charcoal on White"></button>
+              <button type="button" class="swatch" data-fill="#1d4ed8" data-back="#ffffff" style="background:#1d4ed8" title="Royal Blue on White"></button>
+              <button type="button" class="swatch" data-fill="#0f766e" data-back="#ffffff" style="background:#0f766e" title="Teal on White"></button>
+              <button type="button" class="swatch" data-fill="#7c3aed" data-back="#ffffff" style="background:#7c3aed" title="Violet on White"></button>
+              <button type="button" class="swatch" data-fill="#be123c" data-back="#ffffff" style="background:#be123c" title="Crimson on White"></button>
+              <button type="button" class="swatch" data-fill="#ffffff" data-back="#111827" style="background:linear-gradient(135deg,#fff 50%,#111827 50%)" title="White on Charcoal"></button>
+            </div>
+
+            <p id="contrast-warning" class="warning-banner" hidden>
+              Low color contrast detected. Dark foreground on a light background scans most reliably.
+            </p>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="sliders-grid">
+            <div class="field-group">
+              <div class="field-header">
+                <label for="box-size">Module Size</label>
+                <span class="value-badge" id="box-size-value">10 px</span>
+              </div>
+              <input type="range" id="box-size" name="box_size" min="4" max="32" step="1" value="10" />
+              <div class="range-scale">
+                <span>4 px</span>
+                <span>32 px</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-header">
+                <label for="border-size">Border / Margin</label>
+                <span class="value-badge" id="border-size-value">4 modules</span>
+              </div>
+              <input type="range" id="border-size" name="border" min="0" max="12" step="1" value="4" />
+              <div class="range-scale">
+                <span>0</span>
+                <span>12</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <span class="section-label">Error Correction</span>
+              <span class="muted-text" id="ec-hint">Medium (15% recovery)</span>
+            </div>
+            <div class="segmented" role="radiogroup" aria-label="Error correction level">
+              <button type="button" class="seg-btn" data-ec="L" aria-pressed="false">L</button>
+              <button type="button" class="seg-btn active" data-ec="M" aria-pressed="true">M</button>
+              <button type="button" class="seg-btn" data-ec="Q" aria-pressed="false">Q</button>
+              <button type="button" class="seg-btn" data-ec="H" aria-pressed="false">H</button>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button type="submit" class="btn btn-primary" id="generate-btn">Generate QR Code</button>
+            <button type="button" class="btn btn-ghost" id="reset-btn">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel preview-panel" aria-label="Live QR code preview">
+        <div class="preview-header">
+          <h2>Preview</h2>
+          <div class="meta-pills" id="meta-pills">
+            <span class="pill" id="meta-version">Version —</span>
+            <span class="pill" id="meta-grid">Grid —</span>
+            <span class="pill" id="meta-pixels">Size —</span>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="preview-stage">
+          <div class="qr-frame" id="qr-frame">
+            <img id="qr-preview-img" alt="Generated QR code preview" />
+          </div>
+          <div class="empty-state" id="empty-state" hidden>
+            Enter a URL or text on the left to generate your QR code.
+          </div>
+        </div>
+
+        <div class="export-bar">
+          <button type="button" class="btn btn-primary" id="download-png-btn">Download PNG</button>
+          <button type="button" class="btn btn-secondary" id="download-svg-btn">Download SVG</button>
+          <button type="button" class="btn btn-ghost" id="copy-svg-btn">Copy SVG</button>
+        </div>
+        <p class="status-note" id="status-note" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
